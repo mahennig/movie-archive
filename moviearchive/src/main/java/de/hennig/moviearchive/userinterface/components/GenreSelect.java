@@ -12,19 +12,8 @@ public class GenreSelect extends TwinColSelect<String> {
 
     public GenreSelect(String caption) {
         this.setCaption(caption);
-
         this.setHeight("60%");
-
-        this.addSelectionListener(event ->
-                new Label("Selected: " + event.getNewSelection()));
-
-        this.setItemCaptionGenerator(new ItemCaptionGenerator<String>() {
-            @Override
-            public String apply(String item) {
-                return item;
-            }
-        });
-
+        this.setItemCaptionGenerator((ItemCaptionGenerator<String>) item -> item);
         initGenreBox();
     }
 
