@@ -29,13 +29,13 @@ public class MovieGrid extends Grid<Movie> {
                                 new QuerySortOrder("title", direction),
                                 new QuerySortOrder("year", direction)));
 
-        addColumn(Movie::getDirectors).setCaption("Regisseur").setWidth(200);
-        addColumn(Movie::getYear).setCaption("Jahr").setWidth(100);
-        addColumn(Movie::getCountry).setCaption("Land").setWidth(100);
-        addColumn(Movie::getCast).setCaption("Schauspieler").setWidth(400);
-        addColumn(Movie::getGenres).setCaption("Genre").setWidth(300);
-        addColumn(Movie::getFolder).setCaption("Ordner").setWidth(120);
-        addColumn(Movie::getPage).setCaption("Seite").setWidth(120);
+        addColumn(Movie::getDirectors).setSortProperty("directors").setCaption("Regisseur").setWidth(200);
+        addColumn(Movie::getYear).setSortProperty("year").setCaption("Jahr").setWidth(100);
+        addColumn(Movie::getCountry).setSortProperty("country").setCaption("Land").setWidth(100);
+        addColumn(Movie::getCast).setSortProperty("cast").setCaption("Schauspieler").setWidth(400);
+        addColumn(Movie::getGenres).setSortProperty("genres").setCaption("Genre").setWidth(300);
+        addColumn(Movie::getFolder).setSortProperty("folder").setCaption("Ordner").setWidth(120);
+        addColumn(Movie::getPage).setSortProperty("page").setCaption("Seite").setWidth(120);
 
         sort(titleCol, ASCENDING);
     }

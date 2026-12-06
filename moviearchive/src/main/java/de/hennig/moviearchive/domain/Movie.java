@@ -1,34 +1,32 @@
-
 package de.hennig.moviearchive.domain;
 
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import lombok.ToString;
-import org.springframework.context.annotation.Primary;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
-
 import java.io.Serializable;
-import java.util.HashSet;
-import java.util.Set;
 
 @Entity
-@Data
+@Getter
+@Setter
 @ToString
 @NoArgsConstructor
 public class Movie implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     public Movie(String title) {
         this.title = title;
     }
 
+    /** {@code null} until the movie has been persisted. */
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    @NotNull
     @Column(name = "MOVIE_ID")
-    private Long id = -1L;
+    private Long id;
 
     @NotNull(message = "Bitte geben Sie einen Titel ein.")
     @Column(name = "TITLE")
@@ -64,4 +62,21 @@ public class Movie implements Serializable {
     @Column(name = "TAG")
     private String tags;
 
+    public boolean isPersisted() {
+        return id != null;
+    }
+
+    /** Identity is the database id; unsaved movies are only equal to themselves. */
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Movie)) return false;
+        Movie other = (Movie) o;
+        return id != null && id.equals(other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id != null ? id.hashCode() : System.identityHashCode(this);
+    }
 }

@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Scope;
 import java.io.Serializable;
 
 @SpringComponent
+@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
 public class MovieCrudLogic implements Serializable {
 
     private MovieView view;

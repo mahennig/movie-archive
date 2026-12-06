@@ -3,7 +3,6 @@ package de.hennig.moviearchive.userinterface.components;
 import com.vaadin.data.Binder;
 import com.vaadin.data.StatusChangeEvent;
 import com.vaadin.data.converter.StringToIntegerConverter;
-import com.vaadin.server.Page;
 
 import com.vaadin.spring.annotation.SpringComponent;
 import com.vaadin.ui.*;
@@ -55,15 +54,18 @@ public class MovieDetailForm extends MovieDetailFormDesign {
 
     @PostConstruct
     private void init() {
-        binder.forField(title).bind(Movie::getTitle, Movie::setTitle);
+        binder.forField(title)
+                .asRequired("Bitte geben Sie einen Titel ein.")
+                .withValidator(t -> !t.trim().isEmpty(), "Bitte geben Sie einen Titel ein.")
+                .bind(Movie::getTitle, Movie::setTitle);
         binder.forField(description).bind(Movie::getDescription, Movie::setDescription);
         binder.forField(year)
+                .withNullRepresentation("")
                 .withConverter(new StringToIntegerConverter("Bitte eine Zahl eingeben."))
-                .withNullRepresentation(0)
                 .bind(Movie::getYear, Movie::setYear);
         binder.forField(runtime)
+                .withNullRepresentation("")
                 .withConverter(new StringToIntegerConverter("Bitte eine Zahl eingeben."))
-                .withNullRepresentation(0)
                 .bind(Movie::getRunningTime, Movie::setRunningTime);
         binder.forField(genre).bind(Movie::getGenres, Movie::setGenres);
         binder.forField(directors).bind(Movie::getDirectors, Movie::setDirectors);
@@ -105,10 +107,7 @@ public class MovieDetailForm extends MovieDetailFormDesign {
         currentMovie = movie;
         log.info("About to edit the movie: {}", movie);
         bindCurrentMovie();
-        deleteButton.setEnabled(movie != null && movie.getId() != -1);
-        String scrollScript = "window.document.getElementById('" + getId()
-                + "').scrollTop = 0;";
-        Page.getCurrent().getJavaScript().execute(scrollScript);
+        deleteButton.setEnabled(isDeletable());
     }
 
 
@@ -126,7 +125,11 @@ public class MovieDetailForm extends MovieDetailFormDesign {
         boolean movieNotNull = currentMovie != null;
         saveButton.setEnabled(!validationErrors && changes && movieNotNull);
         discardButton.setEnabled(changes);
-        deleteButton.setEnabled(movieNotNull);
+        deleteButton.setEnabled(isDeletable());
+    }
+
+    private boolean isDeletable() {
+        return currentMovie != null && currentMovie.isPersisted();
     }
 
 
