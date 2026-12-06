@@ -22,3 +22,18 @@ nbbuild/
 dist/
 nbdist/
 .nb-gradle/
+### Vaadin ###
+node_modules/
+frontend/generated/
+src/main/frontend/generated/
+src/main/bundles/
+vite.config.ts
+vite.generated.ts
+package.json
+package-lock.json
+tsconfig.json
+types.d.ts
+.vaadin/
+
+### Local data ###
+data/
