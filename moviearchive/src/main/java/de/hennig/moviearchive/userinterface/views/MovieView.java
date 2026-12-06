@@ -103,6 +103,7 @@ public class MovieView extends VerticalLayout implements View {
 
         TextField genreFilter = new TextField();
         genreFilter.setPlaceholder("Genre");
+        genreFilter.addValueChangeListener(event -> filterDataProvider.setFilter(filter.setGenre(event.getValue())));
 
         topLayout.addComponents(startingLetterFilter, searchFilter, genreFilter, randomMovie, newMovie);
 

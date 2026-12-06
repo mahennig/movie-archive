@@ -51,7 +51,6 @@ public class MovieArchiveUI extends UI {
         Responsive.makeResponsive(this);
         Label header = new Label("Filmdatenbank");
         header.addStyleName(ValoTheme.LABEL_H1);
-        header.addStyleName("margin-left:auto");
         setContent(layout);
         layout.addComponent(header);
         layout.setComponentAlignment(header, Alignment.TOP_LEFT);
@@ -64,8 +63,7 @@ public class MovieArchiveUI extends UI {
         Navigator navigator = new Navigator(this, viewContainer);
         navigator.addProvider(provider);
         navigator.setErrorView(ErrorView.class);
-        //navigator.addView(MovieView.ROUTE, MovieView.class);
-        //navigator.addView(LoginView.ROUTE, LoginView.class);
+        navigator.addViewChangeListener(new AuthenticationGuard());
 
         navigator.navigateTo(LoginView.ROUTE);
     }
@@ -92,22 +90,20 @@ public class MovieArchiveUI extends UI {
     public static class MyConfiguration {
     }
 
-    private class ViewChangeHandler implements ViewChangeListener {
+    /**
+     * Redirects to the login view unless the session is authenticated.
+     */
+    private static class AuthenticationGuard implements ViewChangeListener {
 
         @Override
-        public boolean beforeViewChange(ViewChangeListener.ViewChangeEvent event) {
-            log.info(event.getParameters());
-            return true;
+        public boolean beforeViewChange(ViewChangeEvent event) {
+            if (event.getNewView() instanceof LoginView || LoginView.isAuthenticated()) {
+                return true;
+            }
+            event.getNavigator().navigateTo(LoginView.ROUTE);
+            return false;
         }
-
-        @Override
-        public void afterViewChange(ViewChangeEvent event) {
-            log.info(event.getParameters());
-        }
-
     }
-
-    ;
 
 
 }
