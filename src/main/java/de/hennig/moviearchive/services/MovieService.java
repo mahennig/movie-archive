@@ -37,14 +37,23 @@ public class MovieService {
         return movieRepository.count(MovieSpecifications.matching(filter));
     }
 
-    /** A random movie matching the filter, if any. */
-    public Optional<Movie> findRandom(MovieFilter filter) {
+    /**
+     * A random movie and its position in the filtered list.
+     *
+     * @param index row of the movie when the list is sorted like {@link #find} sorts it
+     */
+    public record RandomMovie(Movie movie, int index) {
+    }
+
+    /** A random movie matching the filter, if any; {@code sort} is the order the index refers to. */
+    public Optional<RandomMovie> findRandom(MovieFilter filter, Sort sort) {
         long count = count(filter);
         if (count == 0) {
             return Optional.empty();
         }
         int index = (int) ThreadLocalRandom.current().nextLong(count);
-        return find(filter, PageRequest.of(index, 1)).stream().findFirst();
+        return find(filter, PageRequest.of(index, 1, sort)).stream().findFirst()
+                .map(movie -> new RandomMovie(movie, index));
     }
 
     @Transactional
