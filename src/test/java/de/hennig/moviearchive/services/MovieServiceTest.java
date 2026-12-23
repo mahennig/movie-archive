@@ -4,6 +4,7 @@ import de.hennig.moviearchive.domain.Movie;
 import de.hennig.moviearchive.domain.MovieFilter;
 import de.hennig.moviearchive.repositories.MovieRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -74,9 +75,17 @@ class MovieServiceTest {
 
     @Test
     void randomMovieRespectsFilter() {
-        assertThat(service.findRandom(MovieFilter.empty().withInitial("z"))).get()
-                .extracting(Movie::getTitle).isEqualTo("Zorro");
-        assertThat(service.findRandom(MovieFilter.empty().withInitial("q"))).isEmpty();
+        assertThat(service.findRandom(MovieFilter.empty().withInitial("z"), Sort.unsorted())).get()
+                .extracting(random -> random.movie().getTitle()).isEqualTo("Zorro");
+        assertThat(service.findRandom(MovieFilter.empty().withInitial("q"), Sort.unsorted())).isEmpty();
+    }
+
+    @RepeatedTest(5)
+    void randomMovieIndexMatchesTheSortedList() {
+        Sort byYear = Sort.by(Sort.Direction.DESC, "year");
+        var random = service.findRandom(MovieFilter.empty(), byYear).orElseThrow();
+        assertThat(service.find(MovieFilter.empty(), PageRequest.of(0, 50, byYear)).get(random.index()))
+                .isEqualTo(random.movie());
     }
 
     @Test

@@ -16,6 +16,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.provider.ConfigurableFilterDataProvider;
 import com.vaadin.flow.data.provider.DataProvider;
+import com.vaadin.flow.data.provider.Query;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -26,6 +27,7 @@ import de.hennig.moviearchive.services.MovieService;
 import jakarta.annotation.security.PermitAll;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 import java.util.stream.IntStream;
@@ -158,6 +160,8 @@ public class MovieView extends VerticalLayout {
             notify("Gespeichert.", NotificationVariant.LUMO_SUCCESS);
         } catch (DataAccessException ex) {
             log.error("Saving {} failed", movie, ex);
+            // The form has already written its values into the grid item: show the stored ones again.
+            dataProvider.refreshAll();
             notify("Speichern nicht möglich.", NotificationVariant.LUMO_ERROR);
         }
     }
@@ -173,21 +177,33 @@ public class MovieView extends VerticalLayout {
     }
 
     private void delete(Movie movie) {
-        movieService.delete(movie);
-        dataProvider.refreshAll();
-        closeEditor();
+        try {
+            movieService.delete(movie);
+            dataProvider.refreshAll();
+            closeEditor();
+            notify("Gelöscht.", NotificationVariant.LUMO_SUCCESS);
+        } catch (DataAccessException ex) {
+            log.error("Deleting {} failed", movie, ex);
+            notify("Löschen nicht möglich.", NotificationVariant.LUMO_ERROR);
+        }
     }
 
     private void selectRandomMovie() {
-        movieService.findRandom(filter).ifPresentOrElse(movie -> {
-            log.info("Random movie: {}", movie);
-            grid.select(movie);
-            grid.scrollToItem(movie);
+        movieService.findRandom(filter, currentSort()).ifPresentOrElse(random -> {
+            log.info("Random movie: {}", random.movie());
+            grid.select(random.movie());
+            // scrollToItem would need an item index provider, because the grid loads lazily
+            grid.scrollToIndex(random.index());
         }, () -> {
             closeEditor();
             notify("Es wurde kein Film gefunden. Bitte entfernen Sie gegebenenfalls Filter.",
                     NotificationVariant.LUMO_CONTRAST);
         });
+    }
+
+    private Sort currentSort() {
+        return VaadinSpringDataHelpers.toSpringDataSort(new Query<Movie, MovieFilter>(
+                0, 1, grid.getDataCommunicator().getBackEndSorting(), null, filter));
     }
 
     private static void notify(String text, NotificationVariant variant) {

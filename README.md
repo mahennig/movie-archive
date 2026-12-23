@@ -23,7 +23,7 @@ Runs against a local H2 file database in `./data`, login `admin` / `dev`:
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-Tests:
+Tests (UI tests run without a browser; the MariaDB tests need Docker and are skipped without it):
 
 ```bash
 ./mvnw test
@@ -42,6 +42,9 @@ Or with Docker:
 docker build -t moviearchive .
 docker run -p 8080:8080 -e APP_PASSWORD=... -e DB_URL=... -e DB_USER=... -e DB_PASSWORD=... moviearchive
 ```
+
+The app needs a database user with rights on its own schema only. Use a dedicated user instead of `root`,
+keep the database port closed to the internet, and put a reverse proxy with TLS in front of the app.
 
 ## Migrating an existing database
 
